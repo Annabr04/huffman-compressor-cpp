@@ -1,0 +1,40 @@
+name: cmake-sanitizers
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  asan-ubsan:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [g++, clang++]
+    env:
+      CXX: ${{ matrix.compiler }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.7"
+      - name: Install toolchain
+        run: sudo apt-get update && sudo apt-get install -y ninja-build clang llvm
+      - name: Configure (asan-ubsan preset, warnings as errors)
+        run: cmake --preset asan-ubsan
+      - name: Build
+        run: cmake --build --preset asan-ubsan
+      - name: ctest (unit tests + golden vectors, file and stdin modes)
+        run: ctest --preset asan-ubsan
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.7"
+      - name: Install ninja
+        run: sudo apt-get update && sudo apt-get install -y ninja-build
+      - name: Configure, build, test (release preset)
+        run: |
+          cmake --preset release
+          cmake --build --preset release
+          ctest --preset release

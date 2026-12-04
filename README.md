@@ -18,6 +18,25 @@ See HuffmanCompressor/README.md for usage.
 >
 > **Scope:** `MODE=` is reference metadata, not a wire format. ct01's Entropy-stage input is post-LZ77, so absolute ratios here won't match ct01 end-to-end; the stored rule here applies to raw input. The decoder is not hardened for untrusted input yet (it only decodes its own in-process output); full hardening comes in P4.
 
+## Build and test (CMake)
+
+Requires CMake >= 3.20, a C++17 compiler and Python 3 (for the golden-vector test). Unit tests use Catch2 v3, fetched with `FetchContent` on first configure (needs network once).
+
+```bash
+cmake --preset release && cmake --build --preset release && ctest --preset release
+cmake --preset asan-ubsan && cmake --build --preset asan-ubsan && ctest --preset asan-ubsan
+```
+
+Presets: `debug`, `release`, `asan-ubsan` (build dirs under `build/<preset>`). `ctest` runs the Catch2 unit tests (round-trip, empty and single-symbol input, the 15-bit limit, the Kraft sum, the STORED/HUFFMAN boundary) and `tests/golden/run_golden.py --bin <huff>` over every golden vector in file and stdin modes. The CLI binary is `build/<preset>/huff`.
+
+The legacy one-liner still works and builds the same codec (`main.cpp` pulls in `codec.cpp`/`integrity.cpp` when not linked against the `huff_codec` library):
+
+```bash
+g++ -std=c++17 -O2 -Wall -o huff HuffmanCompressor/src/main.cpp
+```
+
+Layout: `HuffmanCompressor/include/huff/{codec,integrity}.hpp`, `HuffmanCompressor/src/{codec,integrity,main}.cpp` + `sha256.hpp`, `tests/unit/` (Catch2), `tests/golden/` (pinned vectors).
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
