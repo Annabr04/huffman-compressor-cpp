@@ -5,3 +5,4 @@ __pycache__/
 *.o
 *.out
 .DS_Store
+build/

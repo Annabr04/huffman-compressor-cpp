@@ -19,6 +19,8 @@ Requires C++17 (`-std=c++17` or later); `sha256.hpp` relies on C++17 inline stat
 g++ -std=c++17 -O2 -Wall -o huff HuffmanCompressor/src/main.cpp
 ```
 
+(`main.cpp` is a thin CLI; the codec lives in `include/huff/codec.hpp` + `src/codec.cpp` and the integrity-hash seam in `include/huff/integrity.hpp` + `src/integrity.cpp`. The one-liner includes those sources automatically. For the CMake presets, unit tests and sanitizer builds see the root `README.md`.)
+
 ### Interactive / stdin
 ```bash
 ./huff                 # type data, end with Ctrl-D
